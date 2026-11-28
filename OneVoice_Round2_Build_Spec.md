@@ -441,6 +441,14 @@ touches, how it was verified, and what is **not** verified.
 
 ## Change log
 
+### v0.2.1 — 2026-11-28 — Optional live link: single-container build for Render
+**Request (user):** host the app on Render for the hackathon's optional "live link".
+**Why a change was needed:** `docker-compose.yml` runs two containers (nginx frontend proxying to `http://backend:8000`), which Render does not run as one service. **`docker-compose.yml` and the frontend/backend Dockerfiles are unchanged**, so the official `docker compose up --build` path is untouched.
+**Added/changed:** `Dockerfile.render` (builds the frontend, then one Python image serves both on `$PORT`); `render.yaml` (Blueprint: one free web service, `PAYMENT_MODE=demo`, health check `/health`, **no secrets**); `backend/app/main.py` (if `STATIC_DIR` is set and contains `index.html`, mount the built frontend at `/` — mounted last so `/health` and `/api/*` win; unset in compose); `tests/test_flow.py` (+1 test); README.
+**Verified:** backend `pytest` **34/34**; built frontend + backend run together on one port (checked `/`, `/health`, a Kannada conversation turn, and a JS asset all return correctly).
+**NOT verified:** `docker build -f Dockerfile.render` was **not run** (no Docker here); the Render deploy itself; cold-start time on Render's free tier.
+**Deployment safety:** deploy **without** `SARVAM_API_KEY` or any LLM key — the app has no rate limiting, so a key on a public URL could be used by anyone and spend your credits. Without a key the live link runs in demo mode with the browser's built-in voice; the real Sarvam voice is shown in the demo video. The free tier sleeps when idle, so the first request can be slow.
+
 ### v0.2.0 — 2026-11-28 — Regional voice, Kannada, top-pinned payment sheet, shopkeeper plan pitch
 **Requests (user, after trying v0.1.1 with Sarvam):** (1) the Telugu voice sounds like a foreign accent that most people can't follow — make it regional; (2) the payment button appears at the bottom and needs scrolling — pop it up at the top; (3) add Kannada for the Bangalore finale; (4) explain plans in detailed Telugu the way a shopkeeper persuades a customer (e.g. "take this 3-month Telugu pack, it has these channels; or if you want HD, take this one, here is the price").
 

@@ -1,5 +1,9 @@
+import os
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from .api import conversation, payments, plans, speech
 from .config import get_settings
@@ -29,3 +33,10 @@ def health():
         },
         "data_notice": "Sample/demo plan and subscriber data only.",
     }
+
+
+# Single-container hosting (e.g. Render): if STATIC_DIR points at the built frontend, serve it from the same origin.
+# Mounted last, so /health and /api/* always win. Not set in docker-compose, where nginx serves the frontend.
+_static = os.environ.get("STATIC_DIR", "")
+if _static and Path(_static, "index.html").is_file():
+    app.mount("/", StaticFiles(directory=_static, html=True), name="frontend")

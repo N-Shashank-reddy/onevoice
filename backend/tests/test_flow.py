@@ -306,3 +306,20 @@ def test_long_pitch_fits_the_tts_request_limit():
     assert len(r["speech"]) > 600                       # the old 600-char limit would have rejected this
     ok = c.post("/api/speech/synthesize", json={"text": r["speech"], "language": "te-en"})
     assert ok.status_code == 503                        # reaches the "not configured" check, i.e. passed validation
+
+
+def test_single_container_serves_frontend_and_api(tmp_path, monkeypatch):
+    """Render build: with STATIC_DIR set, '/' serves the app and /health + /api still reach the backend."""
+    import importlib
+    import app.main as main_mod
+    (tmp_path / "index.html").write_text("<html><title>OneVoice</title></html>")
+    monkeypatch.setenv("STATIC_DIR", str(tmp_path))
+    m = importlib.reload(main_mod)
+    try:
+        cl = TestClient(m.app)
+        assert "OneVoice" in cl.get("/").text
+        assert cl.get("/health").json()["status"] == "ok"
+        assert cl.post("/api/conversation/message", json={"text": "Sun Direct recharge", "language": "en"}).status_code == 200
+    finally:
+        monkeypatch.delenv("STATIC_DIR")
+        importlib.reload(main_mod)

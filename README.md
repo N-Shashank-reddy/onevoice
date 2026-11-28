@@ -64,6 +64,12 @@ Also try: `no`, `cancel`, `Tata Play recharge`, an ambiguous reply like `hmm`, a
   Even then, opening a UPI app is **never** reported as success: the app shows "UPI app opened - payment not verified yet"
   and "Payment status not verified", because no gateway/server-side verification is integrated.
 
+## Live demo on Render (optional)
+
+`render.yaml` + `Dockerfile.render` deploy the whole app as one web service. On render.com: **New -> Blueprint** ->
+pick this repo -> **Apply**. Do **not** add `SARVAM_API_KEY` or an LLM key to a public deployment (no rate limiting);
+without keys it runs in demo mode with the browser's voice. The free tier sleeps when idle (first load can be slow).
+
 ## Tests
 
 ```bash
