@@ -1,0 +1,4 @@
+[
+  {"id": "SD250", "provider": "Sun Direct", "name": "Demo Value Pack", "amount": 250, "validity_days": 30, "description": "Sample demo plan"},
+  {"id": "SD299", "provider": "Sun Direct", "name": "Demo Family Pack", "amount": 299, "validity_days": 30, "description": "Sample demo plan"}
+]

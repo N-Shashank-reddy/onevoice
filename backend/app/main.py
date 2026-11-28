@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .api import conversation, payments, plans, speech
+from .config import get_settings
+from .payments.upi import effective_mode
+from .speech.stt import get_stt
+from .speech.tts import get_tts
+
+app = FastAPI(title="OneVoice API", version="0.2.0")
+app.add_middleware(CORSMiddleware, allow_origins=get_settings().cors_origins, allow_methods=["*"], allow_headers=["*"])
+for r in (conversation.router, plans.router, speech.router, payments.router):
+    app.include_router(r)
+
+
+@app.get("/health")
+def health():
+    s = get_settings()
+    mode, reason = effective_mode(s)
+    llm_live = s.llm_provider in {"anthropic", "openai"} and bool(s.llm_api_key and s.llm_model)
+    return {
+        "status": "ok",
+        "capabilities": {
+            "stt": {"configured": get_stt().configured(s), "provider": get_stt().name},
+            "tts": {"configured": get_tts().configured(s), "provider": get_tts().name},
+            "llm": {"configured": llm_live, "provider": s.llm_provider if llm_live else "none",
+                    "mode": "live" if llm_live else "deterministic-rules"},
+            "payment": {"requested": s.payment_mode, "effective": mode, "reason": reason},
+        },
+        "data_notice": "Sample/demo plan and subscriber data only.",
+    }
